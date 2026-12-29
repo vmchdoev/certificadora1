@@ -1,14 +1,15 @@
 {
-  "name": "certificadora1",
+  "name": "vida-mais",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "axios": "^1.23.0",
     "vue": "^3.5.34",
     "vue-router": "^5.0.7"
   },

@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DoseStatus {
+  TAKEN
+  SKIPPED
+  MISSED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  medications Medication[]
+
+  @@map("users")
+}
+
+model Medication {
+  id           Int      @id @default(autoincrement())
+  name         String
+  dosage       String?
+  notes        String?
+  quantity     Int      @default(0)
+  stockAlertAt Int      @default(5) @map("stock_alert_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  alarms        Alarm[]
+  prescriptions Prescription[]
+  logs          MedicationLog[]
+
+  @@index([userId])
+  @@map("medications")
+}
+
+model Alarm {
+  id          Int      @id @default(autoincrement())
+  time        String
+  repeatDaily Boolean  @default(false) @map("repeat_daily")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  medicationId Int        @map("medication_id")
+  medication   Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+
+  @@index([medicationId])
+  @@map("alarms")
+}
+
+model Prescription {
+  id Int @id @default(autoincrement())
+
+  title String
+  prescriptionDate DateTime? @map("prescription_date") @db.Date
+  notes String?
+
+  originalName String @map("original_name")
+  storagePath String @map("storage_path")
+  mimeType String @map("mime_type")
+  size Int
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  medicationId Int @map("medication_id")
+  medication Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+
+  @@index([medicationId])
+  @@map("prescriptions")
+}
+
+model MedicationLog {
+  id             Int        @id @default(autoincrement())
+  scheduledFor   DateTime   @map("scheduled_for")
+  administeredAt DateTime?  @map("administered_at")
+  status         DoseStatus @default(MISSED)
+  notes          String?
+  createdAt      DateTime   @default(now()) @map("created_at")
+
+  medicationId Int        @map("medication_id")
+  medication   Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+
+  @@index([medicationId, scheduledFor])
+  @@map("medication_logs")
+}

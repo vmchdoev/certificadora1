@@ -1,20 +1,44 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import CadastroMedicamento from '../components/CadastroMedicamento.vue'
-import ListaMedicamentos from '../components/ListaMedicamentos.vue'
-//import EditarMedicamento from '../components/EditarMedicamento.vue'
-import Receitas from '../components/Receitas.vue'
-import Alarmes from '../components/Alarmes.vue' 
 
-const routes = [
-    { path: '/lista', component: ListaMedicamentos },
-    { path: '/cadastro', component: CadastroMedicamento },
-    //{ path: '/receitas', component: Receitas },
-    { path: '/alarmes', component: Alarmes }
-]
+import axios from 'axios';
 
-const router = createRouter({
-    history: createWebHistory(),
-    routes
-})
+const api = axios.create({
+  baseURL: 'http://localhost:3000/api',
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
 
-export default router
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('vida_mais_token');
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+
+    const isAuthRequest =
+      url.includes('/auth/login') ||
+      url.includes('/auth/register');
+
+    if (status === 401 && !isAuthRequest) {
+      localStorage.removeItem('vida_mais_token');
+      localStorage.removeItem('vida_mais_user');
+
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export default api;
