@@ -2,6 +2,23 @@
 
 Aplicação web para gerenciamento de medicamentos, organização de alarmes e armazenamento de receitas médicas. O projeto utiliza arquitetura cliente-servidor, autenticação de usuários e persistência de dados em PostgreSQL.
 
+## Demonstração do sistema
+
+### Login
+![Tela de login](docs/screenshots/LogIn.png)
+
+### Dashboard
+![Dashboard do Vida+](docs/screenshots/Dashboard.png)
+
+### Medicamentos
+![Tela de medicamentos](docs/screenshots/Medicamentos.png)
+
+### Alarmes
+![Tela de alarmes](docs/screenshots/Alarmes.png)
+
+### Receitas
+![Tela de receitas](docs/screenshots/Receitas.png)
+
 ## Funcionalidades
 
 - **Autenticação:** cadastro, login e controle de acesso com JWT.
@@ -54,6 +71,7 @@ Vida+/
 │       ├── services/
 │       └── server.js
 ├── docs/
+│   └── screenshots/
 ├── src/
 │   ├── assets/
 │   ├── router/
@@ -116,13 +134,9 @@ npx prisma generate
 npm run dev
 ```
 
-A API ficará disponível em:
+A API ficará disponível em `http://localhost:3000`.
 
-`http://localhost:3000`
-
-Para verificar a conexão com a API e o banco de dados:
-
-`http://localhost:3000/api/health`
+Para verificar a conexão com a API e o banco de dados, acesse `http://localhost:3000/api/health`.
 
 ### 5. Iniciar o frontend
 
@@ -134,9 +148,7 @@ npm install
 npm run dev
 ```
 
-Acesse o endereço apresentado pelo Vite, normalmente:
-
-`http://localhost:5173`
+Acesse o endereço apresentado pelo Vite, normalmente `http://localhost:5173`.
 
 ## Endpoints principais da API
 
