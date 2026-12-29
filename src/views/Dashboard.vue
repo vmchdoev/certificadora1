@@ -127,12 +127,22 @@ async function carregar() {
     medicamentos.value = await medicamentosService.listar();
   } catch (error) {
     console.error("Erro ao carregar medicamentos:", error);
+    medicamentos.value = [];
   }
 
-  // Alarmes e receitas continuam usando armazenamento local
-  // até implementarmos suas APIs.
-  alarmes.value = alarmesService.listar();
-  receitas.value = receitasService.listar();
+  try {
+    alarmes.value = await alarmesService.listar();
+  } catch (error) {
+    console.error("Erro ao carregar alarmes:", error);
+    alarmes.value = [];
+  }
+
+  try {
+    receitas.value = await receitasService.listar();
+  } catch (error) {
+    console.error("Erro ao carregar receitas:", error);
+    receitas.value = [];
+  }
 }
 function nomeMedicamento(id) {
   return (
